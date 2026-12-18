@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Karthick's Online Programming Quiz</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+:root{--navy:#101a43;--blue:#2563eb;--gold:#f4c542;--ink:#172033}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:Arial,sans-serif;color:var(--ink);background:linear-gradient(-45deg,#101a43,#234b9b,#5b2c83,#0f766e);background-size:400% 400%;animation:bg 16s ease infinite;overflow-x:hidden}
+@keyframes bg{0%,100%{background-position:0 50%}50%{background-position:100% 50%}}
+.particles{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+.particle{position:absolute;bottom:-30px;width:7px;height:7px;background:#ffffff70;border-radius:50%;animation:float linear infinite}
+@keyframes float{to{transform:translateY(-110vh) translateX(40px);opacity:0}}
+main{position:relative;z-index:1;width:min(950px,94%);margin:35px auto;background:#ffffffed;border-radius:22px;padding:clamp(18px,4vw,36px);box-shadow:0 18px 55px #0005}
+h1{text-align:center;color:var(--navy);margin:4px 0 8px}
+.subtitle{text-align:center;color:#586174;margin:0 0 24px}
+.panel{background:#f5f7ff;border:1px solid #e1e7fa;border-radius:16px;padding:20px;margin:16px 0}
+label{display:block;font-weight:bold;margin:12px 0 6px}
+input,select{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:9px;font-size:16px;background:white}
+button{border:0;border-radius:10px;padding:12px 18px;font-size:16px;font-weight:bold;cursor:pointer;background:var(--blue);color:white;margin:7px 5px 0 0}
+button.secondary{background:#475569}button.gold{background:#b77906}
+button:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:space-between;align-items:center}
+.progress{height:10px;background:#dbe4f5;border-radius:20px;overflow:hidden;margin:12px 0}
+#progressBar{height:100%;width:0;background:#2563eb;transition:width .2s}
+.option{display:block;width:100%;text-align:left;background:white;color:#172033;border:2px solid #d5dced;margin:10px 0}
+.option.selected{border-color:#2563eb;background:#eaf1ff}
+.option.correct{border-color:#16a34a;background:#dcfce7}
+.option.wrong{border-color:#dc2626;background:#fee2e2}
+.small{color:#64748b;font-size:14px}
+.hidden{display:none!important}
+#certificate{background:#fffdf4;border:9px double #c69a24;padding:30px;text-align:center;color:#1d2b52;margin-top:18px}
+#certificate h2{font-family:Georgia,serif;color:#9b7418;font-size:clamp(26px,5vw,42px);margin:8px}
+#certificate .student{font-size:32px;font-weight:bold;letter-spacing:2px;margin:18px;color:#142451}
+#qrcode{display:flex;justify-content:center;margin:18px auto}
+footer{text-align:center;color:#64748b;font-size:12px;margin-top:20px}
+@media print{body{background:white}body *{visibility:hidden}#certificate,#certificate *{visibility:visible}#certificate{position:absolute;left:0;top:0;width:100%;margin:0;box-shadow:none}}
+</style>
+</head>
+<body>
+<div class="particles" id="particles"></div>
+<main>
+<h1>ONLINE PROGRAMMING QUIZ</h1>
+<p class="subtitle">Practice programming • Test your knowledge • Get your certificate</p>
+
+<section id="startPanel" class="panel">
+<h2>Welcome, KARTHICK!</h2>
+<p>Choose a programming topic and start your quiz. Questions and answer choices are shuffled.</p>
+<label for="category">Programming language / topic</label>
+<select id="category">
+<option value="All">All Topics</option><option>C</option><option>C++</option><option>Java</option>
+<option>Python</option><option>HTML</option><option>CSS</option><option>JavaScript</option><option>SQL</option>
+</select>
+<label for="duration">Quiz time</label>
+<select id="duration"><option value="5">5 minutes</option><option value="10" selected>10 minutes</option><option value="15">15 minutes</option></select>
+<p class="small">This starter version contains 32 sample questions. You can add more in the question bank in the code.</p>
+<button id="startBtn">Start Quiz</button>
+</section>
+
+<section id="quizPanel" class="panel hidden">
+<div class="row"><strong id="questionCount">Question 1</strong><strong>Time: <span id="timer">10:00</span></strong></div>
+<div class="progress"><div id="progressBar"></div></div>
+<h2 id="questionText"></h2>
+<div id="options"></div>
+<div class="row">
+<button class="secondary" id="prevBtn">Previous</button>
+<button id="nextBtn">Next</button>
+<button class="gold" id="finishBtn">Finish Quiz</button>
+</div>
+<p class="small">You can move between questions. Your selected answers are saved until you finish.</p>
+</section>
+
+<section id="resultPanel" class="panel hidden">
+<h2>Quiz Result</h2><p id="resultText"></p>
+<button id="certificateBtn">Generate Certificate</button>
+<button class="secondary" id="retryBtn">Try Again</button>
+</section>
+
+<section id="certificatePanel" class="hidden">
+<div id="certificate">
+<p style="letter-spacing:4px;color:#9b7418;font-weight:bold">CERTIFICATE OF ACHIEVEMENT</p>
+<h2>Certificate</h2>
+<p>This certificate is proudly presented to</p>
+<div class="student">KARTHICK</div>
+<p>for completing the Online Programming Quiz</p>
+<h3 id="certTopic"></h3>
+<p id="certScore"></p>
+<p id="certDate"></p>
+<p><strong>Certificate ID:</strong> <span id="certId"></span></p>
+<div id="qrcode"></div>
+<p class="small">Scan the QR code to open this certificate's verification page.</p>
+<p style="color:#9b7418;font-weight:bold">CLIENT NAME: KARTHICK</p>
+</div>
+<div class="row">
+<button id="printBtn">Print / Save as PDF</button>
+<button class="secondary" id="newQuizBtn">New Quiz</button>
+</div>
+<p class="small">QR note: the QR code opens a certificate page using this quiz's URL. Publish this page on HTTPS for scanning from another device. This demo's URL-based check is not secure proof of authenticity; real verification needs a server-side database.</p>
+</section>
+<footer>Educational practice project • HTML, CSS and JavaScript</footer>
+</main>
+<script>
+const questions = [
+{c:"C",q:"Which symbol ends most C statements?",o:[";",";",":","."],a:0},
+{c:"C",q:"Which function is the usual entry point in a C program?",o:["start()","main()","run()","init()"],a:1},
+{c:"C",q:"Which header is commonly used for printf()?",o:["<math.h>","<string.h>","<stdio.h>","<stdlib>"],a:2},
+{c:"C",q:"Which data type stores a whole number?",o:["int","float","char","double"],a:0},
+{c:"C++",q:"Which feature lets a class have multiple forms of a function?",o:["Looping","Polymorphism","Compilation","Commenting"],a:1},
+{c:"C++",q:"Which operator is used to access a member through an object?",o:["#",".","->","@"],a:1},
+{c:"C++",q:"Which keyword creates an object dynamically in C++?",o:["make","new","create","alloc"],a:1},
+{c:"C++",q:"Which stream is commonly used for output?",o:["cin","cout","cerrin","input"],a:1},
+{c:"Java",q:"Which keyword is used to inherit a class in Java?",o:["implements","extends","inherits","superclass"],a:1},
+{c:"Java",q:"Which method is the common Java program entry point?",o:["public static void main(String[] args)","start()","runMain()","init()"],a:0},
+{c:"Java",q:"Which type stores true or false?",o:["int","String","boolean","char"],a:2},
+{c:"Java",q:"Java source code is compiled into which format?",o:["HTML","bytecode","machine-only code","CSS"],a:1},
+{c:"Python",q:"Which keyword defines a function in Python?",o:["func","define","def","function"],a:2},
+{c:"Python",q:"Which symbol begins a single-line comment?",o:["//","#","<!--","**"],a:1},
+{c:"Python",q:"Which type stores an ordered, changeable collection?",o:["tuple","list","str","bool"],a:1},
+{c:"Python",q:"Which built-in function displays output?",o:["show()","echo()","print()","writeLine()"],a:2},
+{c:"HTML",q:"What does HTML stand for?",o:["HyperText Markup Language","HighText Machine Language","Hyper Tool Multi Language","Home Text Markup Language"],a:0},
+{c:"HTML",q:"Which tag creates a hyperlink?",o:["<link>","<a>","<href>","<url>"],a:1},
+{c:"HTML",q:"Which tag creates the largest standard heading?",o:["<h6>","<head>","<h1>","<header>"],a:2},
+{c:"HTML",q:"Which attribute provides alternative text for an image?",o:["title","src","alt","href"],a:2},
+{c:"CSS",q:"What does CSS control?",o:["Webpage styling","Database storage","Server hardware","Program compilation"],a:0},
+{c:"CSS",q:"Which property changes text color?",o:["font-style","color","background-image","text-align"],a:1},
+{c:"CSS",q:"Which selector targets an element with id='main'?",o:[".main","#main","main*","@main"],a:1},
+{c:"CSS",q:"Which CSS layout system is one-dimensional?",o:["Grid","Flexbox","Table only","Float only"],a:1},
+{c:"JavaScript",q:"Which keyword declares a block-scoped variable that can be reassigned?",o:["let","const","static","define"],a:0},
+{c:"JavaScript",q:"Which method selects an element by its ID?",o:["getElementById()","queryClass()","selectID()","findByTag()"],a:0},
+{c:"JavaScript",q:"Which symbol is used for strict equality?",o:["=","==","===","!="],a:2},
+{c:"JavaScript",q:"Which method adds an item to the end of an array?",o:["pop()","push()","shift()","join()"],a:1},
+{c:"SQL",q:"Which SQL command retrieves data?",o:["GET","OPEN","SELECT","FETCH ALL"],a:2},
+{c:"SQL",q:"Which clause filters rows?",o:["ORDER BY","WHERE","GROUP","INTO"],a:1},
+{c:"SQL",q:"Which command adds a new row to a table?",o:["INSERT","UPDATE","ALTER","CREATE"],a:0},
+{c:"SQL",q:"Which keyword sorts query results?",o:["SORT","ORDER BY","ARRANGE","GROUP BY"],a:1}
+];
+
+let quiz=[],answers=[],index=0,seconds=600,timerHandle=null,score=0,lastCategory="All";
+const $=id=>document.getElementById(id);
+function shuffle(arr){return [...arr].sort(()=>Math.random()-.5)}
+function show(id){["startPanel","quizPanel","resultPanel","certificatePanel"].forEach(x=>$(x).classList.add("hidden"));$(id).classList.remove("hidden")}
+function startQuiz(){
+ lastCategory=$("category").value;
+ quiz=shuffle(questions.filter(x=>lastCategory==="All"||x.c===lastCategory));
+ answers=Array(quiz.length).fill(null);index=0;seconds=Number($("duration").value)*60;
+ show("quizPanel");renderQuestion();updateTimer();
+ clearInterval(timerHandle);timerHandle=setInterval(()=>{seconds--;updateTimer();if(seconds<=0)finishQuiz()},1000);
+}
+function updateTimer(){let m=Math.floor(seconds/60),s=seconds%60;$("timer").textContent=`${m}:${String(s).padStart(2,"0")}`}
+function renderQuestion(){
+ const q=quiz[index];$("questionCount").textContent=`Question ${index+1} of ${quiz.length} • ${q.c}`;
+ $("questionText").textContent=q.q;$("progressBar").style.width=((index+1)/quiz.length*100)+"%";
+ const choices=q.o.map((v,i)=>({v,correct:i===q.a}));const mixed=shuffle(choices);
+ $("options").innerHTML="";
+ mixed.forEach(item=>{const b=document.createElement("button");b.className="option"+(answers[index]===item.v?" selected":"");b.textContent=item.v;b.onclick=()=>{answers[index]=item.v;renderQuestion()};$("options").appendChild(b)});
+ $("prevBtn").disabled=index===0;$("nextBtn").disabled=index===quiz.length-1;
+}
+function finishQuiz(){
+ if($("quizPanel").classList.contains("hidden"))return;
+ clearInterval(timerHandle);score=quiz.reduce((n,q,i)=>n+(answers[i]===q.o[q.a]?1:0),0);
+ const pct=Math.round(score/quiz.length*100);
+ $("resultText").textContent=`You scored ${score} out of ${quiz.length} (${pct}%). ${pct>=50?"Well done!":"Keep practising and try again!"}`;
+ show("resultPanel");
+}
+function makeCertificate(){
+ const pct=Math.round(score/quiz.length*100),id="KQ-"+Date.now().toString(36).toUpperCase();
+ $("certTopic").textContent=lastCategory==="All"?"All Programming Topics":lastCategory+" Quiz";
+ $("certScore").textContent=`Score: ${score}/${quiz.length} (${pct}%)`;
+ $("certDate").textContent="Date: "+new Date().toLocaleDateString();
+ $("certId").textContent=id;$("qrcode").innerHTML="";
+ show("certificatePanel");
+ const base=location.href.split("?")[0].split("#")[0];
+ const verifyUrl=base+"?certificate="+encodeURIComponent(id)+"&name=KARTHICK&topic="+encodeURIComponent(lastCategory)+"&score="+score+"&total="+quiz.length;
+ if(window.QRCode){new QRCode($("qrcode"),{text:verifyUrl,width:150,height:150,correctLevel:QRCode.CorrectLevel.H})}
+ else{$("qrcode").textContent="QR library could not load. Check your internet connection."}
+}
+function checkCertificateLink(){
+ const p=new URLSearchParams(location.search),id=p.get("certificate");
+ if(!id)return;
+ show("resultPanel");
+ $("resultText").textContent=`Certificate details (demo): Name ${p.get("name")||"KARTHICK"} • ID ${id} • Topic ${p.get("topic")||"Quiz"} • Score ${p.get("score")||"?"}/${p.get("total")||"?"}. These URL details are not independently authenticated.`;
+ $("certificateBtn").classList.add("hidden");$("retryBtn").textContent="Start a Quiz";
+}
+$("startBtn").onclick=startQuiz;
+$("prevBtn").onclick=()=>{if(index>0){index--;renderQuestion()}};
+$("nextBtn").onclick=()=>{if(index<quiz.length-1){index++;renderQuestion()}};
+$("finishBtn").onclick=finishQuiz;
+$("certificateBtn").onclick=makeCertificate;
+$("retryBtn").onclick=()=>{ $("certificateBtn").classList.remove("hidden");$("retryBtn").textContent="Try Again";show("startPanel")};
+$("printBtn").onclick=()=>window.print();
+$("newQuizBtn").onclick=()=>show("startPanel");
+for(let i=0;i<32;i++){const p=document.createElement("i");p.className="particle";p.style.left=Math.random()*100+"%";p.style.animationDuration=(8+Math.random()*12)+"s";p.style.animationDelay=(-Math.random()*15)+"s";$("particles").appendChild(p)}
+checkCertificateLink();
+</script>
+</body>
+</html>
